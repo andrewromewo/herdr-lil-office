@@ -1,0 +1,4 @@
+/target
+*.ppm
+# local-only: embeds copyrighted game screenshots (reference board)
+design/layout-mockup.html

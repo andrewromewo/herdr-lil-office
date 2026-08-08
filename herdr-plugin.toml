@@ -1,0 +1,22 @@
+id = "lil.office"
+name = "Lil Office"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "Watch your orchestrator agent staff a lil pixel office of subagents"
+platforms = ["linux", "macos"]
+
+[[build]]
+command = ["cargo", "build", "--release"]
+platforms = ["linux", "macos"]
+
+[[panes]]
+id = "office"
+title = "Lil Office"
+placement = "split"
+command = ["./target/release/herdr-lil-office"]
+
+[[actions]]
+id = "open"
+title = "Open Lil Office"
+contexts = ["workspace"]
+command = ["sh", "-c", "$HERDR_BIN_PATH plugin pane open --plugin lil.office --entrypoint office --placement split --direction right --focus"]

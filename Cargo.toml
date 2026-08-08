@@ -1,0 +1,17 @@
+[package]
+name = "herdr-lil-office"
+version = "0.1.0"
+edition = "2024"
+description = "A herdr plugin that visualizes an orchestrator agent and its subagents as a lil pixel office"
+license = "MIT"
+repository = "https://github.com/andrewromewo/herdr-lil-office"
+keywords = ["herdr", "plugin", "tui", "agents"]
+categories = ["command-line-utilities", "visualization"]
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+dirs = "5"

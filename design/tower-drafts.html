@@ -1,0 +1,676 @@
+<title>lil office v2 — tower drafts</title>
+<style>
+  :root {
+    --bg: #e9ece8;
+    --surface: #f6f8f5;
+    --ink: #1d2926;
+    --muted: #5c6e69;
+    --line: #cdd6d1;
+    --accent: #a63d55;
+    --accent-ink: #ffffff;
+    --chip-bg: #dfe6e2;
+    --screen: #0d1211;
+    --screen-edge: #26302d;
+    --good: #2e7d5b;
+    --warn: #a8642a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141a18; --surface: #1c2422; --ink: #e4eae7; --muted: #93a49e;
+      --line: #2c3733; --accent: #e06d85; --accent-ink: #1a0d11; --chip-bg: #253029;
+      --screen: #0a0e0d; --screen-edge: #313d39; --good: #5cbf94; --warn: #d99a5b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141a18; --surface: #1c2422; --ink: #e4eae7; --muted: #93a49e;
+    --line: #2c3733; --accent: #e06d85; --accent-ink: #1a0d11; --chip-bg: #253029;
+    --screen: #0a0e0d; --screen-edge: #313d39; --good: #5cbf94; --warn: #d99a5b;
+  }
+  :root[data-theme="light"] {
+    --bg: #e9ece8; --surface: #f6f8f5; --ink: #1d2926; --muted: #5c6e69;
+    --line: #cdd6d1; --accent: #a63d55; --accent-ink: #ffffff; --chip-bg: #dfe6e2;
+    --screen: #0d1211; --screen-edge: #26302d; --good: #2e7d5b; --warn: #a8642a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.55; margin: 0; padding: 2.5rem 1.25rem 4rem;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .eyebrow {
+    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    text-transform: uppercase; letter-spacing: .18em; font-size: .72rem;
+    color: var(--accent); margin: 0 0 .6rem;
+  }
+  h1 {
+    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15;
+    letter-spacing: -.01em; margin: 0 0 .5rem; text-wrap: balance;
+  }
+  .standfirst { color: var(--muted); max-width: 62ch; margin: 0 0 2.5rem; }
+  h2 {
+    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    font-size: 1.02rem; text-transform: uppercase; letter-spacing: .12em;
+    margin: 3rem 0 1rem; display: flex; align-items: center; gap: .6rem;
+  }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  p { max-width: 68ch; }
+
+  .dna { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .dna li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .85rem; font-size: .92rem; }
+  .dna b { color: var(--accent); font-family: ui-monospace, Menlo, monospace; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; margin-right: .35rem; }
+
+  .rooms { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .rooms th, .rooms td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--line); }
+  .rooms th {
+    font-family: ui-monospace, Menlo, monospace; font-size: .75rem;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+  }
+  .rooms td:first-child { font-weight: 600; }
+  .rooms .soon { color: var(--muted); }
+  .table-scroll { overflow-x: auto; }
+
+  .screen {
+    background: var(--screen); border: 1px solid var(--screen-edge);
+    border-radius: 12px; padding: clamp(.6rem, 2.5vw, 1.1rem);
+    box-shadow: inset 0 2px 10px rgba(0,0,0,.55);
+  }
+  .screen canvas { width: 100%; display: block; image-rendering: pixelated; }
+
+  .draft { margin-top: 3.2rem; }
+  .draft-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: .35rem; }
+  .draft-letter {
+    font-family: ui-monospace, Menlo, monospace; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink);
+    padding: .1rem .55rem; border-radius: 6px; font-size: 1.05rem;
+  }
+  .draft-head h3 {
+    font-family: ui-monospace, Menlo, monospace; letter-spacing: .06em;
+    font-size: 1.25rem; margin: 0; text-transform: uppercase;
+  }
+  .concept { color: var(--muted); margin: 0 0 1rem; max-width: 68ch; }
+
+  .draft-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; margin-top: 1.1rem; }
+  @media (min-width: 760px) { .draft-grid { grid-template-columns: 3fr 2fr; align-items: start; } }
+
+  .key { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; font-size: .88rem; }
+  .key li { display: flex; gap: .6rem; align-items: baseline; }
+  .key .n {
+    flex: none; width: 1.35rem; height: 1.35rem; display: grid; place-items: center;
+    background: #22262e; color: #fff; font-family: ui-monospace, Menlo, monospace;
+    font-size: .78rem; border-radius: 4px; border: 1px solid #444c5c;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+  .chips li {
+    font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+    background: var(--chip-bg); border: 1px solid var(--line);
+  }
+  .chips li.pro { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); color: var(--good); }
+  .chips li.con { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); color: var(--warn); }
+  .fit { font-family: ui-monospace, Menlo, monospace; font-size: .78rem; color: var(--muted); margin-top: .9rem; }
+
+  .respond { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin-top: 3rem; }
+  .respond p { margin: .3rem 0; }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">lil office · v2 planning — back to the drawing board</p>
+  <h1>Tower drafts — one floor per graph</h1>
+  <p class="standfirst">v1 modeled a single graph shape: one orchestrator, its subagents, one room. v2 reframes the building around graph engineering: every root context — a chat session, a cron loop, an agent pane — is a graph, and every graph gets its own floor. Rooms on a floor are typed by node role. All three drafts are drawn pixel-for-pixel at terminal resolution (140×104 half-blocks, a ~54-row pane).</p>
+
+  <h2>What v2 must show (your real scenarios)</h2>
+  <ul class="dna">
+    <li><b>Scenario 1</b> This chat, working solo — its own floor with a manager office. Not a status-bar count.</li>
+    <li><b>Scenario 2</b> A chat spawns a research agent — a librarian appears in that floor's library.</li>
+    <li><b>Scenario 3</b> A chat drives a codex pane — a hard-hat contractor sits at a computer on the spawning chat's floor (cwd + timing heuristic; unmatched panes staff the lobby).</li>
+    <li><b>Later</b> The karpathy loop — cron ring × vllm ring — is the basement: a floor that is all accelerator, sketched now, wired after the tower stands.</li>
+  </ul>
+
+  <h2>Role → room</h2>
+  <div class="table-scroll">
+  <table class="rooms">
+    <tr><th>Node role (how detected)</th><th>Room</th><th>Prop</th></tr>
+    <tr><td>Orchestrator (root session)</td><td>Manager office</td><td>Gold desk, red rug</td></tr>
+    <tr><td>Research / explore (agent type, Read-heavy)</td><td>Library</td><td>Bookshelves, open book</td></tr>
+    <tr><td>Coding (codex pane, Edit/Write-heavy)</td><td>Computer room</td><td>Glowing terminal</td></tr>
+    <tr><td>Web research (WebSearch/WebFetch)</td><td>Globe nook</td><td>Antenna desk (kept from v1)</td></tr>
+    <tr><td>Docs / md upkeep</td><td>Whiteboard wall</td><td>Marker strokes (kept from v1)</td></tr>
+    <tr><td>Generic task</td><td>Bullpen desk</td><td>Plain desk (kept from v1)</td></tr>
+    <tr><td>Non-Claude CLI (herdr socket)</td><td>Any of the above</td><td>Hard hat — contractors, not staff</td></tr>
+    <tr class="soon"><td>Loop (cron × vllm liveness)</td><td>Accelerator basement</td><td>Sunk rings, collision flash</td></tr>
+    <tr class="soon"><td>Evaluator / reviewer</td><td>Inspection lab</td><td>Future — needs eval-node detection</td></tr>
+  </table>
+  </div>
+
+  <section class="draft">
+    <div class="draft-head"><span class="draft-letter">A</span><h3>The Cross-Section</h3></div>
+    <p class="concept">Pure Tiny Tower: the whole building at once, four floors in the pane, elevator on the left. Each floor is a shallow strip — banner, boss nook, and rooms squeezed side by side. Scroll for more floors; the basement glows at the bottom.</p>
+    <div class="screen"><canvas id="draftA" width="140" height="104" role="img" aria-label="Draft A pixel mockup: four-floor tower cross-section with elevator shaft"></canvas></div>
+    <div class="draft-grid">
+      <ol class="key">
+        <li><span class="n">1</span>Floor banner — graph name + live worker count</li>
+        <li><span class="n">2</span>Elevator — car marks the focused floor, j/k to ride</li>
+        <li><span class="n">3</span>Manager office — every session floor gets one</li>
+        <li><span class="n">4</span>Library — research agent among the shelves</li>
+        <li><span class="n">5</span>Computer room — codex contractor (hard hat) at a terminal</li>
+        <li><span class="n">6</span>Lobby — unassociated herdr panes freelance here</li>
+        <li><span class="n">7</span>Accelerator basement — the karpathy loop, sketched</li>
+      </ol>
+      <div>
+        <ul class="chips">
+          <li class="pro">whole tower in one glance</li>
+          <li class="pro">most Tiny Tower of the three</li>
+          <li class="pro">graph count always visible</li>
+          <li class="con">18px-tall rooms — cramped art</li>
+          <li class="con">big graphs overflow their strip</li>
+        </ul>
+        <p class="fit">4 floors visible · scroll past 4 · fits 140×54</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="draft">
+    <div class="draft-head"><span class="draft-letter">B</span><h3>Focus Floor + Tower Map</h3></div>
+    <p class="concept">One floor rendered at full Atrium quality; the rest of the building compressed into a sidebar directory — name, worker pips, activity. The elevator is conceptual: pick a floor on the map, the stage swaps. v1's whole renderer survives as the floor template.</p>
+    <div class="screen"><canvas id="draftB" width="140" height="104" role="img" aria-label="Draft B pixel mockup: one detailed floor beside a tower directory sidebar"></canvas></div>
+    <div class="draft-grid">
+      <ol class="key">
+        <li><span class="n">1</span>Focused floor — this chat's graph, room per node role</li>
+        <li><span class="n">2</span>Manager office — boss + rug + glass wall</li>
+        <li><span class="n">3</span>Library — reading desk, shelves</li>
+        <li><span class="n">4</span>Computer room — codex contractor + a Claude coder</li>
+        <li><span class="n">5</span>Tower map — every graph as a card, pips = workers</li>
+        <li><span class="n">6</span>Focused-floor card, gold ring + elevator car</li>
+        <li><span class="n">7</span>Basement card — accelerator, dim until wired</li>
+      </ol>
+      <div>
+        <ul class="chips">
+          <li class="pro">rooms get real art space</li>
+          <li class="pro">closest to v1 — cheapest port</li>
+          <li class="pro">sidebar scales to many graphs</li>
+          <li class="con">only one graph animated at a time</li>
+          <li class="con">sidebar is UI, not world</li>
+        </ul>
+        <p class="fit">1 floor + N cards · fits 140×54</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="draft">
+    <div class="draft-head"><span class="draft-letter">C</span><h3>The Duplex</h3></div>
+    <p class="concept">Two floors visible at half height — enough room for real furniture, few enough that the building still reads as a building. The elevator rail shows where you are in the stack; floors above and below are one keypress away.</p>
+    <div class="screen"><canvas id="draftC" width="140" height="104" role="img" aria-label="Draft C pixel mockup: two stacked floors at medium detail with elevator rail"></canvas></div>
+    <div class="draft-grid">
+      <ol class="key">
+        <li><span class="n">1</span>Upper floor — prediction chat: office, library, bullpen</li>
+        <li><span class="n">2</span>Lower floor — this chat: office, computer room, whiteboard</li>
+        <li><span class="n">3</span>Elevator rail — car + more-floors arrows</li>
+        <li><span class="n">4</span>Library with working librarian</li>
+        <li><span class="n">5</span>Computer room — contractor + staff coder side by side</li>
+        <li><span class="n">6</span>Entrance — workers still commute in per floor</li>
+      </ol>
+      <div>
+        <ul class="chips">
+          <li class="pro">detail and context at once</li>
+          <li class="pro">two live graphs animate together</li>
+          <li class="pro">40px rooms — v1-grade art fits</li>
+          <li class="con">4+ graphs means riding the elevator</li>
+          <li class="con">two wall styles per screen to art</li>
+        </ul>
+        <p class="fit">2 floors visible · scroll past 2 · fits 140×54</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="respond">
+    <p><strong>To review:</strong> reply with a letter, or mix — "A's cross-section but B's sidebar when a floor is focused" is a real option (Tiny Tower ⇄ floor zoom). Flag rooms to add or cut.</p>
+    <p>Whichever wins becomes the v2 scene: floor templates + tower composition replace map.rs's single Atrium; watcher, sprites, and the half-block renderer carry over unchanged.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var FONT = {
+    'A':'010101111101101','B':'110101110101110','C':'011100100100011','D':'110101101101110',
+    'E':'111100111100111','F':'111100111100100','G':'011100101101011','H':'101101111101101',
+    'I':'111010010010111','J':'001001001101010','K':'101101110101101','L':'100100100100111',
+    'M':'101111101101101','N':'110101101101101','O':'010101101101010','P':'110101110100100',
+    'Q':'010101101010001','R':'110101110101101','S':'011100010001110','T':'111010010010010',
+    'U':'101101101101111','V':'101101101101010','W':'101101101111101','X':'101101010101101',
+    'Y':'101101010010010','Z':'111001010100111','0':'010101101101010','1':'010110010010111',
+    '2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110',
+    '6':'011100110101010','7':'111001010010010','8':'010101010101010','9':'010101011001110',
+    ' ':'000000000000000','.':'000000000000010','-':'000000111000000',':':'000010000010000'
+  };
+  function text(g, x, y, str, color) {
+    g.fillStyle = color;
+    for (var i = 0; i < str.length; i++) {
+      var bits = FONT[str[i].toUpperCase()] || FONT[' '];
+      for (var r = 0; r < 5; r++)
+        for (var c = 0; c < 3; c++)
+          if (bits[r * 3 + c] === '1') g.fillRect(x + i * 4 + c, y + r, 1, 1);
+    }
+  }
+
+  var P = {
+    outline: '#241f1f',
+    floorA: '#e3bd85', floorB: '#d9b076',
+    wallCap: '#4d2029', wallFace: '#8a3a44', wallLip: '#a5525c',
+    steelCap: '#2c3446', steelFace: '#4d5a75', steelLip: '#66748f',
+    woodCap: '#5a4632', woodFace: '#8a6f4d', woodLip: '#a3855e',
+    navyCap: '#161c2c', navyFace: '#2c3852', navyLip: '#3d4a68',
+    labFloorA: '#20293f', labFloorB: '#1b2336',
+    libFloorA: '#dcc494', libFloorB: '#d1b784',
+    devFloorA: '#39415a', devFloorB: '#323a50',
+    lobbyA: '#c9ccd2', lobbyB: '#bfc3ca',
+    ringGlow: '#57e6e6', ringDim: '#2b7f8f', ringCore: '#101828',
+    gold: '#e8b23c', goldDark: '#b3801f',
+    rugRed: '#b23a48', rugRedDark: '#8f2c38',
+    banner: '#22262e', bannerText: '#f2f4f7',
+    skin: '#f2c99a', pants: '#3a3f52', hair1: '#4a3627', hair2: '#20242c', hair3: '#7a4a2a',
+    fable: '#d160d1', opus: '#4fc3d9', sonnet: '#63c563', haiku: '#8ab4f0',
+    contractor: '#aab2bd', hardHat: '#e8912c', hardHatDark: '#b06f1e',
+    research: '#c98d3f', researchDark: '#9a6a2c',
+    web: '#2f8a8a', webDark: '#20635f',
+    docs: '#7c5cb0', docsDark: '#5c4287',
+    task: '#4f9e56', taskDark: '#377a3e',
+    deskWood: '#a6713d', deskWoodTop: '#c08a4e',
+    shelfWood: '#8a5a30', shelfWoodTop: '#a8743f', shelfLip: '#6e4523',
+    termDark: '#141b2a', termGlow: '#8fe0ff', termCode: '#4fe089',
+    steelDesk: '#8f97a8', steelDeskDark: '#6b7386',
+    shaftDark: '#1a1f2b', shaftCable: '#10141d', carBody: '#c8cfdb', carSeam: '#8f97a8', carWin: '#5f708c',
+    glass: '#9fd4d8', plantPot: '#a8502e', plantLeaf: '#3f9145', plantLeafD: '#2c6e33',
+    mat: '#7f9ab0', screenBlue: '#bfe3ef',
+    page: '#f4eed8', pageShade: '#c9bda0'
+  };
+
+  function rect(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  function checker(g, x, y, w, h, a, b, s) {
+    s = s || 4;
+    for (var j = 0; j < h; j += s)
+      for (var i = 0; i < w; i += s)
+        rect(g, x + i, y + j, Math.min(s, w - i), Math.min(s, h - j),
+             ((i + j) / s) % 2 ? b : a);
+  }
+  function wall(g, x, y, w, cap, face, lip, capH, faceH) {
+    capH = capH == null ? 3 : capH; faceH = faceH == null ? 5 : faceH;
+    rect(g, x, y, w, capH, cap);
+    rect(g, x, y + capH, w, faceH, face);
+    rect(g, x, y + capH, w, 1, lip);
+  }
+  function furn(g, x, y, w, topH, frontH, top, front) {
+    rect(g, x - 1, y - 1, w + 2, topH + frontH + 2, P.outline);
+    rect(g, x, y, w, topH, top);
+    rect(g, x, y + topH, w, frontH, front);
+  }
+  function banner(g, x, y, w, label, accent) {
+    rect(g, x, y, w, 7, P.banner);
+    rect(g, x, y, 2, 7, accent);
+    text(g, x + 4, y + 1, label, P.bannerText);
+  }
+  function chipNum(g, x, y, n) {
+    rect(g, x, y, 7, 7, '#101318');
+    rect(g, x, y, 7, 1, '#444c5c'); rect(g, x, y + 6, 7, 1, '#444c5c');
+    rect(g, x, y, 1, 7, '#444c5c'); rect(g, x + 6, y, 1, 7, '#444c5c');
+    text(g, x + 2, y + 1, String(n), '#ffffff');
+  }
+  function sprite(g, x, y, rows, map) {
+    for (var r = 0; r < rows.length; r++)
+      for (var c = 0; c < rows[r].length; c++) {
+        var k = rows[r][c];
+        if (k !== '.') { g.fillStyle = map[k]; g.fillRect(x + c, y + r, 1, 1); }
+      }
+  }
+
+  var WORKER = [
+    '.KKKK.',
+    'KHHHHK',
+    'KSSSSK',
+    'KSESEK',
+    '.KSSK.',
+    'KBBBBK',
+    'KBBBBK',
+    'KBBBBK',
+    '.KPPK.',
+    '.K..K.'
+  ];
+  function worker(g, x, y, shirt, hair) {
+    sprite(g, x, y, WORKER, { K: P.outline, H: hair || P.hair1, S: P.skin, E: P.outline, B: shirt, P: P.pants });
+  }
+  function contractor(g, x, y) {
+    worker(g, x, y, P.contractor, P.hardHat);
+    rect(g, x, y + 1, 6, 1, P.hardHatDark);
+  }
+  var BOSS = [
+    '..KKKK..',
+    '.KHHHHK.',
+    '.KSSSSK.',
+    '.KSEESK.',
+    '..KSSK..',
+    '.KBBBBK.',
+    'KBBGGBBK',
+    'KBBGGBBK',
+    '.KBBBBK.',
+    '.KBBBBK.',
+    '..KPPK..',
+    '..KPPK..',
+    '..K..K..'
+  ];
+  function boss(g, x, y, shirt) {
+    sprite(g, x, y, BOSS, { K: P.outline, H: P.hair2, S: P.skin, E: P.outline, B: shirt, G: P.gold, P: P.pants });
+  }
+
+  function desk(g, x, y, jobTop, jobFront) {
+    furn(g, x, y, 12, 3, 3, jobTop || P.deskWoodTop, jobFront || P.deskWood);
+    rect(g, x + 4, y - 4, 5, 4, P.outline);
+    rect(g, x + 5, y - 3, 3, 2, P.screenBlue);
+  }
+  function bookshelf(g, x, y) {
+    furn(g, x, y, 10, 2, 9, P.shelfWoodTop, P.shelfWood);
+    var books = [P.fable, P.research, P.web, P.task, P.docs, P.opus, P.rugRed, P.haiku];
+    for (var row = 0; row < 3; row++) {
+      for (var i = 0; i < 4; i++)
+        rect(g, x + 1 + i * 2, y + 2 + row * 3, 1, 2, books[(row * 4 + i) % 8]);
+      rect(g, x, y + 4 + row * 3, 10, 1, P.shelfLip);
+    }
+  }
+  function readingDesk(g, x, y) {
+    furn(g, x, y, 12, 3, 3, P.deskWoodTop, P.deskWood);
+    rect(g, x + 3, y, 3, 2, P.page);
+    rect(g, x + 6, y, 3, 2, P.pageShade);
+  }
+  function computerDesk(g, x, y) {
+    furn(g, x, y, 14, 3, 3, P.steelDesk, P.steelDeskDark);
+    rect(g, x + 1, y - 6, 7, 6, P.outline);
+    rect(g, x + 2, y - 5, 5, 4, P.termDark);
+    rect(g, x + 2, y - 5, 5, 1, P.termGlow);
+    rect(g, x + 3, y - 3, 3, 1, P.termCode);
+    rect(g, x + 12, y - 2, 2, 2, P.steelCap);
+  }
+  function whiteboard(g, x, y, w) {
+    rect(g, x - 1, y - 1, w + 2, 8, P.outline);
+    rect(g, x, y, w, 6, '#eef1ee');
+    rect(g, x + 2, y + 1, w - 8, 1, '#8a94b0');
+    rect(g, x + 2, y + 3, w - 5, 1, '#b06a6a');
+    rect(g, x, y + 6, w, 1, '#8a8f98');
+  }
+  function plant(g, x, y) {
+    sprite(g, x, y, ['.LL.', 'LDLL', '.LD.', 'KPPK', '.PP.'],
+      { L: P.plantLeaf, D: P.plantLeafD, P: P.plantPot, K: P.outline });
+  }
+  function cooler(g, x, y) {
+    furn(g, x, y, 4, 2, 6, '#cfe8f2', '#9fc4d4');
+    rect(g, x + 1, y + 1, 2, 3, '#6db3d6');
+  }
+  function ring(g, cx, cy, r, sunk) {
+    if (sunk) {
+      g.fillStyle = P.ringCore;
+      for (var yy = -r; yy <= r; yy++)
+        for (var xx = -r; xx <= r; xx++)
+          if (xx * xx + yy * yy <= (r - 1) * (r - 1)) g.fillRect(cx + xx, cy + yy, 1, 1);
+    }
+    for (var a = 0; a < 360; a += 2) {
+      var rad = a * Math.PI / 180;
+      var x = Math.round(cx + Math.cos(rad) * r);
+      var y = Math.round(cy + Math.sin(rad) * r * 0.72);
+      rect(g, x, y, 1, 1, P.ringDim);
+    }
+  }
+  function shaft(g, x, y, h) {
+    rect(g, x, y, 10, h, P.shaftDark);
+    rect(g, x + 4, y, 1, h, P.shaftCable);
+    rect(g, x + 9, y, 1, h, P.outline);
+  }
+  function car(g, x, y) {
+    rect(g, x, y, 8, 13, P.outline);
+    rect(g, x + 1, y + 1, 6, 11, P.carBody);
+    rect(g, x + 4, y + 1, 1, 11, P.carSeam);
+    rect(g, x + 2, y + 3, 4, 2, P.carWin);
+  }
+  function doormat(g, x, y) {
+    rect(g, x, y, 18, 5, P.mat);
+    rect(g, x + 1, y + 1, 16, 3, '#8fa8bd');
+  }
+  function particle(g, cx, cy, r, squash, t, phase) {
+    var a = t * 1.6 + phase * 2.1;
+    var x = Math.round(cx + Math.cos(a) * r);
+    var y = Math.round(cy + Math.sin(a) * r * squash);
+    var tail = a - 0.35;
+    rect(g, Math.round(cx + Math.cos(tail) * r), Math.round(cy + Math.sin(tail) * r * squash), 1, 1, P.ringDim);
+    rect(g, x - 1, y - 1, 2, 2, P.ringGlow);
+    rect(g, x - 1, y - 1, 1, 1, '#d9ffff');
+  }
+
+  // ---------- draft A: the cross-section ----------
+  function floorStripA(g, y, capC, faceC, lipC, fA, fB, label, accent, count) {
+    wall(g, 12, y, 127, capC, faceC, lipC, 2, 5);
+    checker(g, 12, y + 7, 127, 18, fA, fB);
+    rect(g, 12, y + 25, 127, 1, P.outline);
+    banner(g, 12, y, 60, label, accent);
+    text(g, 130, y + 1, String(count), P.bannerText);
+  }
+  function drawA(g, t) {
+    rect(g, 0, 0, 140, 104, P.outline);
+    shaft(g, 1, 1, 102);
+
+    // F3 prediction: office + library + bullpen
+    floorStripA(g, 1, P.wallCap, P.wallFace, P.wallLip, P.floorA, P.floorB, '3 PREDICTION', P.fable, 3);
+    boss(g, 15, 9, P.fable);
+    furn(g, 26, 15, 12, 3, 3, P.gold, P.goldDark);
+    rect(g, 44, 8, 1, 17, P.outline);
+    bookshelf(g, 48, 10);
+    worker(g, 62, 8, P.sonnet, P.hair1);
+    readingDesk(g, 60, 18);
+    rect(g, 90, 8, 1, 17, P.outline);
+    worker(g, 96, 8, P.haiku, P.hair3);
+    desk(g, 94, 18, '#b9dcb2', P.taskDark);
+    desk(g, 114, 20, '#b9dcb2', P.taskDark);
+
+    // F2 documents (this chat): office + computer room + plant
+    floorStripA(g, 26, P.steelCap, P.steelFace, P.steelLip, P.floorA, P.floorB, '2 DOCUMENTS', P.opus, 3);
+    boss(g, 15, 34, P.fable);
+    furn(g, 26, 40, 12, 3, 3, P.gold, P.goldDark);
+    rect(g, 44, 33, 1, 18, P.outline);
+    checker(g, 45, 33, 55, 18, P.devFloorA, P.devFloorB);
+    contractor(g, 55, 33);
+    computerDesk(g, 47, 43);
+    worker(g, 77, 33, P.fable, P.hair2);
+    computerDesk(g, 69, 43);
+    rect(g, 100, 33, 1, 18, P.outline);
+    whiteboard(g, 106, 38, 16);
+    worker(g, 110, 40, P.haiku, P.hair2);
+    plant(g, 130, 45);
+
+    // F1 lobby: entrance + freelancers
+    floorStripA(g, 51, P.woodCap, P.woodFace, P.woodLip, P.lobbyA, P.lobbyB, '1 LOBBY', P.gold, 1);
+    doormat(g, 20, 66);
+    rect(g, 22, 71, 14, 4, P.outline);
+    rect(g, 23, 72, 12, 3, '#6a4a2f');
+    contractor(g, 65, 58);
+    computerDesk(g, 57, 68);
+    cooler(g, 100, 62);
+    plant(g, 120, 64);
+
+    // B1 accelerator: dim navy, rings
+    floorStripA(g, 76, P.navyCap, P.navyFace, P.navyLip, P.labFloorA, P.labFloorB, 'B1 ACCELERATOR', P.ringGlow, 0);
+    ring(g, 75, 92, 10, true);
+    ring(g, 75, 92, 6, false);
+    particle(g, 75, 92, 10, 0.72, t, 1);
+    particle(g, 75, 92, 6, 0.72, t * 1.9 + 2, 2);
+    for (var s = 0; s < 5; s++) rect(g, 120 + s * 3, 84 + (s % 2), 2, 1, P.gold);
+
+    car(g, 2, 36);
+    chipNum(g, 76, 2, 1); chipNum(g, 2, 20, 2); chipNum(g, 36, 20, 3);
+    chipNum(g, 78, 20, 4); chipNum(g, 88, 45, 5); chipNum(g, 44, 60, 6);
+    chipNum(g, 100, 96, 7);
+  }
+
+  // ---------- draft B: focus floor + tower map ----------
+  function drawB(g, t) {
+    rect(g, 0, 0, 140, 104, P.outline);
+
+    // focused floor: documents (this chat)
+    wall(g, 1, 1, 99, P.steelCap, P.steelFace, P.steelLip, 3, 5);
+    checker(g, 1, 9, 99, 94, P.floorA, P.floorB);
+    text(g, 5, 2, 'DOCUMENTS - 6C98', P.bannerText);
+
+    // 2 manager office (top-left, glass wall)
+    checker(g, 1, 9, 42, 26, '#caa06a', '#bd9460');
+    rect(g, 43, 9, 1, 26, P.outline);
+    rect(g, 43, 14, 1, 12, P.glass);
+    rect(g, 1, 35, 43, 1, P.outline);
+    rect(g, 5, 14, 20, 9, P.rugRed);
+    rect(g, 6, 15, 18, 7, P.rugRedDark);
+    furn(g, 9, 18, 14, 3, 3, P.gold, P.goldDark);
+    boss(g, 12, 8, P.fable);
+    plant(g, 36, 27);
+
+    // 3 library (bottom-left)
+    rect(g, 1, 44, 45, 36, P.outline);
+    checker(g, 2, 45, 43, 34, P.libFloorA, P.libFloorB);
+    banner(g, 2, 45, 43, 'LIBRARY', P.research);
+    bookshelf(g, 4, 54);
+    bookshelf(g, 17, 54);
+    worker(g, 32, 55, P.sonnet, P.hair1);
+    readingDesk(g, 28, 66);
+
+    // 4 computer room (right)
+    rect(g, 52, 40, 47, 46, P.outline);
+    checker(g, 53, 41, 45, 44, P.devFloorA, P.devFloorB);
+    banner(g, 53, 41, 45, 'DEV ROOM', P.termGlow);
+    contractor(g, 63, 50);
+    computerDesk(g, 55, 60);
+    worker(g, 85, 50, P.fable, P.hair2);
+    computerDesk(g, 77, 60);
+    computerDesk(g, 66, 74);
+
+    // entrance + accents
+    doormat(g, 20, 92);
+    rect(g, 22, 99, 14, 4, P.outline);
+    rect(g, 23, 100, 12, 3, '#6a4a2f');
+    cooler(g, 90, 92);
+
+    // 5 tower map sidebar
+    rect(g, 100, 1, 39, 102, '#101318');
+    rect(g, 100, 1, 1, 102, P.outline);
+    text(g, 108, 4, 'TOWER', '#8f97a8');
+    var cards = [
+      { name: 'PREDICT', pips: [P.fable, P.sonnet, P.haiku], sel: false, dim: false },
+      { name: 'DOCS', pips: [P.fable, P.contractor, P.sonnet], sel: true, dim: false },
+      { name: 'LIL-OFF', pips: [P.fable], sel: false, dim: false },
+      { name: 'LOBBY', pips: [P.contractor], sel: false, dim: false },
+      { name: 'ACCEL', pips: [], sel: false, dim: true }
+    ];
+    for (var i = 0; i < cards.length; i++) {
+      var cy = 12 + i * 18;
+      var cd = cards[i];
+      rect(g, 103, cy, 33, 15, cd.sel ? '#2a2416' : '#1a1f28');
+      rect(g, 103, cy, 33, 1, cd.sel ? P.gold : '#2c333f');
+      rect(g, 103, cy + 14, 33, 1, cd.sel ? P.gold : '#2c333f');
+      rect(g, 103, cy, 1, 15, cd.sel ? P.gold : '#2c333f');
+      rect(g, 135, cy, 1, 15, cd.sel ? P.gold : '#2c333f');
+      text(g, 106, cy + 2, cd.name, cd.dim ? '#4d5666' : P.bannerText);
+      for (var p = 0; p < cd.pips.length; p++)
+        rect(g, 106 + p * 4, cy + 9, 3, 3, cd.pips[p]);
+      if (cd.dim) { rect(g, 106, cy + 9, 8, 3, P.ringCore); rect(g, 107, cy + 10, 2, 1, P.ringDim); }
+      if (cd.sel) { rect(g, 130, cy + 8, 4, 6, P.carBody); rect(g, 131, cy + 9, 2, 4, P.carWin); }
+    }
+
+    chipNum(g, 88, 12, 1); chipNum(g, 30, 12, 2); chipNum(g, 36, 48, 3);
+    chipNum(g, 88, 46, 4); chipNum(g, 130, 3, 5); chipNum(g, 124, 31, 6);
+    chipNum(g, 124, 85, 7);
+  }
+
+  // ---------- draft C: the duplex ----------
+  function drawC(g, t) {
+    rect(g, 0, 0, 140, 104, P.outline);
+    shaft(g, 1, 1, 102);
+
+    // upper floor: prediction
+    wall(g, 12, 1, 127, P.wallCap, P.wallFace, P.wallLip, 3, 5);
+    checker(g, 12, 9, 127, 42, P.floorA, P.floorB);
+    rect(g, 12, 51, 127, 1, P.outline);
+    banner(g, 12, 1, 64, '3 PREDICTION', P.fable);
+
+    checker(g, 12, 9, 36, 24, '#caa06a', '#bd9460');
+    rect(g, 48, 9, 1, 24, P.outline);
+    rect(g, 48, 13, 1, 10, P.glass);
+    rect(g, 12, 33, 37, 1, P.outline);
+    rect(g, 15, 13, 16, 8, P.rugRed);
+    rect(g, 16, 14, 14, 6, P.rugRedDark);
+    furn(g, 18, 16, 12, 3, 3, P.gold, P.goldDark);
+    boss(g, 21, 7, P.fable);
+
+    rect(g, 54, 9, 40, 34, P.outline);
+    checker(g, 55, 10, 38, 32, P.libFloorA, P.libFloorB);
+    banner(g, 55, 10, 38, 'LIBRARY', P.research);
+    bookshelf(g, 57, 19);
+    bookshelf(g, 69, 19);
+    worker(g, 82, 20, P.sonnet, P.hair1);
+    readingDesk(g, 79, 31);
+
+    worker(g, 103, 18, P.haiku, P.hair3);
+    desk(g, 100, 26, '#b9dcb2', P.taskDark);
+    desk(g, 120, 34, '#b9dcb2', P.taskDark);
+    plant(g, 132, 12);
+    cooler(g, 100, 44);
+
+    // lower floor: documents (this chat)
+    wall(g, 12, 52, 127, P.steelCap, P.steelFace, P.steelLip, 3, 5);
+    checker(g, 12, 60, 127, 43, P.floorA, P.floorB);
+    banner(g, 12, 52, 64, '2 DOCUMENTS', P.opus);
+
+    checker(g, 12, 60, 36, 24, '#caa06a', '#bd9460');
+    rect(g, 48, 60, 1, 24, P.outline);
+    rect(g, 48, 64, 1, 10, P.glass);
+    rect(g, 12, 84, 37, 1, P.outline);
+    rect(g, 15, 64, 16, 8, P.rugRed);
+    rect(g, 16, 65, 14, 6, P.rugRedDark);
+    furn(g, 18, 67, 12, 3, 3, P.gold, P.goldDark);
+    boss(g, 21, 58, P.fable);
+
+    rect(g, 54, 60, 52, 34, P.outline);
+    checker(g, 55, 61, 50, 32, P.devFloorA, P.devFloorB);
+    banner(g, 55, 61, 50, 'DEV ROOM', P.termGlow);
+    contractor(g, 65, 70);
+    computerDesk(g, 57, 80);
+    worker(g, 89, 70, P.fable, P.hair2);
+    computerDesk(g, 81, 80);
+
+    whiteboard(g, 112, 66, 22);
+    worker(g, 118, 68, P.haiku, P.hair2);
+    doormat(g, 116, 92);
+    rect(g, 118, 99, 14, 4, P.outline);
+    rect(g, 119, 100, 12, 3, '#6a4a2f');
+    worker(g, 70, 93, P.sonnet, P.hair3);
+
+    // elevator rail: car on lower floor + more-floor arrows
+    car(g, 2, 70);
+    rect(g, 4, 4, 4, 1, '#8f97a8'); rect(g, 5, 3, 2, 1, '#8f97a8');
+    rect(g, 4, 99, 4, 1, '#8f97a8'); rect(g, 5, 100, 2, 1, '#8f97a8');
+    text(g, 3, 8, '2', '#8f97a8');
+
+    chipNum(g, 16, 38, 1); chipNum(g, 16, 88, 2); chipNum(g, 2, 40, 3);
+    chipNum(g, 60, 36, 4); chipNum(g, 96, 86, 5); chipNum(g, 106, 96, 6);
+  }
+
+  var scenes = [
+    { id: 'draftA', draw: drawA },
+    { id: 'draftB', draw: drawB },
+    { id: 'draftC', draw: drawC }
+  ];
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scenes.forEach(function (s) {
+    s.g = document.getElementById(s.id).getContext('2d');
+  });
+  function frame(ms) {
+    var t = ms / 1000;
+    scenes.forEach(function (s) { s.draw(s.g, t); });
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  frame(0);
+})();
+</script>
